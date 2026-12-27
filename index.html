@@ -6,12 +6,12 @@
     <title>半七捕物帳名鑑</title>
     <meta
       name="description"
-      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる名鑑ビューア。"
+      content="岡本綺堂『半七捕物帳』全69話の登場人物（622項目）を、スマートフォンで1項目ずつ全画面閲覧できる名鑑ビューア。"
     />
     <meta property="og:title" content="半七捕物帳名鑑" />
     <meta
       property="og:description"
-      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる名鑑ビューア。"
+      content="岡本綺堂『半七捕物帳』全69話の登場人物（622項目）を、スマートフォンで1項目ずつ全画面閲覧できる名鑑ビューア。"
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -413,6 +413,7 @@
             });
           }
 
+          localStorage.setItem('hanshichiCurrentEntry', entryKey(entryIndex));
           updateActiveIndexRow(entryIndex);
           const toggleBtn = document.getElementById("candidate-toggle-btn");
           if (toggleBtn) toggleBtn.addEventListener("click", () => {
@@ -686,7 +687,9 @@
             const data = await res.json();
             if (!Array.isArray(data)) throw new Error("Invalid JSON structure");
             state.allEntries = data;
-            applyFilters();
+            const savedKey = localStorage.getItem('hanshichiCurrentEntry');
+            const savedIdx = savedKey ? data.findIndex((_, i) => entryKey(i) === savedKey) : -1;
+            applyFilters(savedIdx >= 0 ? savedIdx : null);
           } catch (err) {
             els.resultCount.textContent = "読込失敗";
             els.viewport.innerHTML = `
