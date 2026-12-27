@@ -21,7 +21,7 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=4" />
   </head>
   <body>
     <div class="app-shell">
@@ -202,7 +202,8 @@
           genderFilter: "all",
           isDrawerOpen: false,
           deleteCandidates: new Set(JSON.parse(localStorage.getItem("hanshichiDeleteCandidates") || "[]")),
-          deletedEntries: new Set(JSON.parse(localStorage.getItem("hanshichiDeletedEntries") || "[]"))
+          deletedEntries: new Set(JSON.parse(localStorage.getItem("hanshichiDeletedEntries") || "[]")),
+          suppressResumeSave: false
         };
         function saveCandidateState() {
           localStorage.setItem("hanshichiDeleteCandidates", JSON.stringify([...state.deleteCandidates]));
@@ -413,7 +414,9 @@
             });
           }
 
-          localStorage.setItem('hanshichiCurrentEntry', entryKey(entryIndex));
+          if (!state.suppressResumeSave && !state.query && state.episodeFilter === "all" && state.genderFilter === "all") {
+            localStorage.setItem('hanshichiCurrentEntry', entryKey(entryIndex));
+          }
           updateActiveIndexRow(entryIndex);
           const toggleBtn = document.getElementById("candidate-toggle-btn");
           if (toggleBtn) toggleBtn.addEventListener("click", () => {
@@ -607,7 +610,9 @@
             if (total <= 1) return;
             let next = Math.floor(Math.random() * total);
             if (next === state.currentPos) next = (next + 1) % total;
+            state.suppressResumeSave = true;
             goToPosition(next, 1);
+            state.suppressResumeSave = false;
           });
 
           els.openIndexBtn.addEventListener("click", openDrawer);
@@ -682,11 +687,18 @@
 
         async function loadData() {
           try {
-            const res = await fetch("./hanshichi_encyclopedia.json");
+            const res = await fetch("./hanshichi_encyclopedia.json?v=4");
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             if (!Array.isArray(data)) throw new Error("Invalid JSON structure");
             state.allEntries = data;
+            // 1061件時代の候補・削除済みキーは番号がずれているので、現行622件に実在するキーだけ残す
+            const validKeys = new Set(data.map((_, i) => entryKey(i)));
+            const beforeC = state.deleteCandidates.size, beforeD = state.deletedEntries.size;
+            state.deleteCandidates = new Set([...state.deleteCandidates].filter((k) => validKeys.has(k)));
+            state.deletedEntries = new Set([...state.deletedEntries].filter((k) => validKeys.has(k)));
+            if (state.deleteCandidates.size !== beforeC || state.deletedEntries.size !== beforeD) saveCandidateState();
+            updateCandidateBar();
             const savedKey = localStorage.getItem('hanshichiCurrentEntry');
             const savedIdx = savedKey ? data.findIndex((_, i) => entryKey(i) === savedKey) : -1;
             applyFilters(savedIdx >= 0 ? savedIdx : null);
