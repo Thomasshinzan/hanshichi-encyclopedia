@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>半七捕物帳 登場人物事典</title>
+    <meta
+      name="description"
+      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる人物事典ビューア。"
+    />
+    <meta property="og:title" content="半七捕物帳 登場人物事典" />
+    <meta
+      property="og:description"
+      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる人物事典ビューア。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <h1 class="brand-title">半七捕物帳 人物事典</h1>
+        <div class="top-actions">
+          <button
+            type="button"
+            id="random-btn"
+            class="icon-btn icon-btn-accent"
+            aria-label="ランダムに1項目を表示"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span>偶然の一項</span>
+          </button>
+          <button
+            type="button"
+            id="open-index-btn"
+            class="icon-btn mobile-only"
+            aria-label="索引と検索を開く"
+            aria-controls="index-panel"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>索引・検索</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- Mobile Slide-up Sheet / Desktop Left Index Sidebar -->
+        <div id="index-backdrop" class="index-backdrop" aria-hidden="true"></div>
+        <aside id="index-panel" class="index-panel" aria-label="人物事典 索引">
+          <div class="sheet-handle-row">
+            <div class="sheet-title-wrap">
+              <h2 class="sheet-title">人物索引</h2>
+              <span id="result-count" class="result-count">読込中…</span>
+            </div>
+            <button
+              type="button"
+              id="close-index-btn"
+              class="sheet-close-btn"
+              aria-label="索引を閉じる"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="人物名・説明・キーワードで検索…"
+                autocomplete="off"
+                aria-label="人物名・説明で検索"
+              />
+              <button
+                type="button"
+                id="search-clear-btn"
+                class="search-clear-btn"
+                aria-label="検索語を消去"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <select id="episode-select" class="episode-select" aria-label="登場回で絞り込み">
+              <option value="all">すべての収録回</option>
+              <option value="major">主要・複数回登場人物（25項目）</option>
+            </select>
+
+            <div class="gender-tabs" role="tablist" aria-label="性別で絞り込み">
+              <button type="button" class="gender-tab is-active" data-gender="all" role="tab" aria-selected="true">すべて</button>
+              <button type="button" class="gender-tab" data-gender="男" role="tab" aria-selected="false">男</button>
+              <button type="button" class="gender-tab" data-gender="女" role="tab" aria-selected="false">女</button>
+              <button type="button" class="gender-tab" data-gender="other" role="tab" aria-selected="false">その他</button>
+            </div>
+          </div>
+
+          <div id="index-list" class="index-list" role="list"></div>
+        </aside>
+
+        <!-- Full-Screen Single-Entry Stage -->
+        <section class="reader-stage" aria-label="人物項目ビューア">
+          <div id="entry-viewport" class="entry-viewport" aria-live="polite">
+            <div class="state-view" id="loading-view">
+              <p class="state-title">事典を読み込んでいます</p>
+              <p class="state-desc">『半七捕物帳』全69話の人物データを準備中です。</p>
+            </div>
+          </div>
+
+          <nav class="bottom-nav" aria-label="項目の前後移動">
+            <button type="button" id="prev-btn" class="nav-step-btn nav-step-btn--prev" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>前へ</span>
+            </button>
+
+            <button
+              type="button"
+              id="progress-jump-btn"
+              class="progress-jump-btn"
+              aria-label="索引を開いて項目を選ぶ"
+            >
+              <span id="progress-label">0 / 0</span>
+            </button>
+
+            <button type="button" id="next-btn" class="nav-step-btn nav-step-btn--next" disabled>
+              <span>次へ</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </nav>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const EPISODE_TITLES = [
+          "第1話「お文の魂」", "第2話「石燈籠」", "第3話「勘平の死」", "第4話「湯屋の二階」",
+          "第5話「お化け師匠」", "第6話「半鐘の怪」", "第7話「奥女中」", "第8話「帯取りの池」",
+          "第9話「春の雪解」", "第10話「広重と河獺」", "第11話「朝顔屋敷」", "第12話「猫騒動」",
+          "第13話「弁天娘」", "第14話「山祝いの夜」", "第15話「鷹のゆくえ」", "第16話「津の国屋」",
+          "第17話「三河万歳」", "第18話「槍突き」", "第19話「お照の父」", "第20話「向島の寮」",
+          "第21話「蝶合戦」", "第22話「筆屋の娘」", "第23話「鬼娘」", "第24話「小女郎狐」",
+          "第25話「狐と僧」", "第26話「女行者」", "第27話「化け銀杏」", "第28話「雪達磨」",
+          "第29話「熊の死骸」", "第30話「あま酒売」", "第31話「張子の虎」", "第32話「海坊主」",
+          "第33話「旅絵師」", "第34話「雷獣と蛇」", "第35話「半七先生」", "第36話「冬の金魚」",
+          "第37話「松茸」", "第38話「人形使い」", "第39話「少年少女の死」", "第40話「異人の首」",
+          "第41話「一つ目小僧」", "第42話「仮面」", "第43話「柳原堤の女」", "第44話「むらさき鯉」",
+          "第45話「三つの声」", "第46話「十五夜御用心」", "第47話「金の蝋燭」", "第48話「ズウフラ怪談」",
+          "第49話「大阪屋花鳥」", "第50話「正雪の絵馬」", "第51話「大森の鶏」", "第52話「妖狐伝」",
+          "第53話「新カチカチ山」", "第54話「唐人飴」", "第55話「かむろ蛇」", "第56話「河豚太鼓」",
+          "第57話「幽霊の観世物」", "第58話「菊人形の昔」", "第59話「蟹のお角」", "第60話「青山の仇討」",
+          "第61話「吉良の脇指」", "第62話「歩兵の髪切り」", "第63話「川越次郎兵衛」", "第64話「廻り燈籠」",
+          "第65話「夜叉神堂」", "第66話「地蔵は踊る」", "第67話「薄雲の碁盤」", "第68話「二人女房」",
+          "第69話「白蝶怪」"
+        ];
+
+        const MAJOR_COUNT = 25;
+
+        const state = {
+          allEntries: [],
+          filteredIndices: [],
+          currentPos: 0,
+          query: "",
+          episodeFilter: "all",
+          genderFilter: "all",
+          isDrawerOpen: false
+        };
+
+        const els = {
+          viewport: document.getElementById("entry-viewport"),
+          prevBtn: document.getElementById("prev-btn"),
+          nextBtn: document.getElementById("next-btn"),
+          progressLabel: document.getElementById("progress-label"),
+          progressJumpBtn: document.getElementById("progress-jump-btn"),
+          randomBtn: document.getElementById("random-btn"),
+          openIndexBtn: document.getElementById("open-index-btn"),
+          closeIndexBtn: document.getElementById("close-index-btn"),
+          indexPanel: document.getElementById("index-panel"),
+          indexBackdrop: document.getElementById("index-backdrop"),
+          indexList: document.getElementById("index-list"),
+          resultCount: document.getElementById("result-count"),
+          searchInput: document.getElementById("search-input"),
+          searchClearBtn: document.getElementById("search-clear-btn"),
+          episodeSelect: document.getElementById("episode-select"),
+          genderTabs: Array.from(document.querySelectorAll(".gender-tab"))
+        };
+
+        function populateEpisodeOptions() {
+          const frag = document.createDocumentFragment();
+          EPISODE_TITLES.forEach((title, idx) => {
+            const opt = document.createElement("option");
+            opt.value = `第${idx + 1}話`;
+            opt.textContent = title;
+            frag.appendChild(opt);
+          });
+          els.episodeSelect.appendChild(frag);
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function extractEpisodeBadge(entry, originalIndex) {
+          if (originalIndex < MAJOR_COUNT) return "主要人物";
+          const m = entry["登場回"].match(/第\d+話/);
+          return m ? m[0] : "登場人物";
+        }
+
+        function matchesEpisode(entry, originalIndex, filterValue) {
+          if (filterValue === "all") return true;
+          if (filterValue === "major") return originalIndex < MAJOR_COUNT;
+          const epText = entry["登場回"];
+          if (epText.includes(filterValue + "「") || epText.includes(filterValue + "・") || epText === filterValue) {
+            return true;
+          }
+          if (originalIndex === 0 && filterValue !== "第69話") return true;
+          if (originalIndex === 0 && filterValue === "第69話") return true;
+          // Handle ranges like 第1話〜第39話 for わたし
+          const epNum = parseInt(filterValue.replace(/[^\d]/g, ""), 10);
+          if (entry["人物名"] === "わたし") {
+            return ![40, 41, 43, 65].includes(epNum);
+          }
+          const regex = new RegExp(`第${epNum}話(?![0-9])`);
+          return regex.test(epText);
+        }
+
+        function matchesGender(entry, filterValue) {
+          if (filterValue === "all") return true;
+          const g = entry["性別"];
+          if (filterValue === "男") return g === "男";
+          if (filterValue === "女") return g === "女";
+          return g !== "男" && g !== "女";
+        }
+
+        function applyFilters(preserveEntryIdx = null) {
+          const q = state.query.trim().toLowerCase();
+          const nextIndices = [];
+
+          for (let i = 0; i < state.allEntries.length; i++) {
+            const item = state.allEntries[i];
+            if (!matchesEpisode(item, i, state.episodeFilter)) continue;
+            if (!matchesGender(item, state.genderFilter)) continue;
+            if (q) {
+              const haystack = `${item["人物名"]}\n${item["登場回"]}\n${item["かんたんな説明"]}`.toLowerCase();
+              if (!haystack.includes(q)) continue;
+            }
+            nextIndices.push(i);
+          }
+
+          state.filteredIndices = nextIndices;
+          if (preserveEntryIdx !== null) {
+            const foundPos = nextIndices.indexOf(preserveEntryIdx);
+            state.currentPos = foundPos >= 0 ? foundPos : 0;
+          } else {
+            state.currentPos = 0;
+          }
+
+          renderIndexList();
+          renderCurrentEntry(0);
+        }
+
+        function padIndex(n) {
+          return String(n).padStart(4, "0");
+        }
+
+        function renderCurrentEntry(direction = 0) {
+          const total = state.filteredIndices.length;
+
+          if (total === 0) {
+            els.progressLabel.textContent = "0 / 0";
+            els.prevBtn.disabled = true;
+            els.nextBtn.disabled = true;
+            els.viewport.innerHTML = `
+              <div class="state-view">
+                <p class="state-title">該当する人物が見つかりません</p>
+                <p class="state-desc">検索語や登場回・性別の絞り込み条件を変更してお試しください。</p>
+                <button type="button" id="reset-filters-btn" class="primary-btn">絞り込みを解除</button>
+              </div>
+            `;
+            const resetBtn = document.getElementById("reset-filters-btn");
+            if (resetBtn) {
+              resetBtn.addEventListener("click", resetFilters);
+            }
+            return;
+          }
+
+          const entryIndex = state.filteredIndices[state.currentPos];
+          const item = state.allEntries[entryIndex];
+          const badge = extractEpisodeBadge(item, entryIndex);
+          const categoryLabel = entryIndex < MAJOR_COUNT ? "主要・複数回登場人物" : "各話登場人物";
+
+          els.progressLabel.textContent = `${state.currentPos + 1} / ${total}`;
+          els.prevBtn.disabled = state.currentPos <= 0;
+          els.nextBtn.disabled = state.currentPos >= total - 1;
+
+          const card = document.createElement("article");
+          card.className = "entry-card";
+          card.setAttribute("tabindex", "-1");
+          card.innerHTML = `
+            <div class="entry-inner">
+              <div class="entry-kicker">
+                <div class="kicker-meta">
+                  <span class="kicker-index">項目 ${padIndex(entryIndex + 1)} / ${state.allEntries.length}</span>
+                  <span class="kicker-sep" aria-hidden="true">·</span>
+                  <span>${escapeHtml(categoryLabel)}</span>
+                </div>
+                <span class="seal-stamp">${escapeHtml(badge)}</span>
+              </div>
+
+              <h2 class="entry-headword">${escapeHtml(item["人物名"])}</h2>
+
+              <dl class="entry-meta">
+                <div class="meta-row">
+                  <dt>登場回</dt>
+                  <dd>${escapeHtml(item["登場回"])}</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>性別</dt>
+                  <dd>${escapeHtml(item["性別"])}</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>年齢</dt>
+                  <dd>${escapeHtml(item["年齢"])}</dd>
+                </div>
+              </dl>
+
+              <section class="entry-body-section" aria-label="かんたんな説明">
+                <h3 class="body-label">かんたんな説明</h3>
+                <p class="entry-description">${escapeHtml(item["かんたんな説明"])}</p>
+              </section>
+
+              <div class="swipe-cue" aria-hidden="true">
+                <span>左右スワイプ・矢印キーで項目を切り替え</span>
+                <span>${state.currentPos + 1} / ${total}</span>
+              </div>
+            </div>
+          `;
+
+          if (direction !== 0) {
+            card.style.transform = `translate3d(${direction > 0 ? "28px" : "-28px"}, 0, 0)`;
+            card.style.opacity = "0";
+          }
+
+          els.viewport.innerHTML = "";
+          els.viewport.appendChild(card);
+
+          if (direction !== 0) {
+            requestAnimationFrame(() => {
+              card.style.transition = "transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms cubic-bezier(0.16, 1, 0.3, 1)";
+              card.style.transform = "translate3d(0, 0, 0)";
+              card.style.opacity = "1";
+            });
+          }
+
+          updateActiveIndexRow(entryIndex);
+        }
+
+        function updateActiveIndexRow(activeEntryIdx) {
+          const prevActive = els.indexList.querySelector(".index-row.is-active");
+          if (prevActive) prevActive.classList.remove("is-active");
+          const nextActive = els.indexList.querySelector(`.index-row[data-idx="${activeEntryIdx}"]`);
+          if (nextActive) {
+            nextActive.classList.add("is-active");
+          }
+        }
+
+        function renderIndexList() {
+          const total = state.filteredIndices.length;
+          els.resultCount.textContent = `${total.toLocaleString()}件`;
+
+          if (total === 0) {
+            els.indexList.innerHTML = `
+              <div class="state-view">
+                <p class="state-desc">条件に一致する項目はありません。</p>
+              </div>
+            `;
+            return;
+          }
+
+          const currentEntryIdx = state.filteredIndices[state.currentPos];
+          const frag = document.createDocumentFragment();
+
+          for (let i = 0; i < total; i++) {
+            const idx = state.filteredIndices[i];
+            const item = state.allEntries[idx];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "index-row" + (idx === currentEntryIdx ? " is-active" : "");
+            btn.dataset.pos = String(i);
+            btn.dataset.idx = String(idx);
+            btn.setAttribute("role", "listitem");
+
+            btn.innerHTML = `
+              <div class="index-row-main">
+                <div class="index-row-name">${escapeHtml(item["人物名"])}</div>
+                <div class="index-row-sub">${escapeHtml(item["登場回"])} · ${escapeHtml(item["性別"])} · ${escapeHtml(item["年齢"])}</div>
+              </div>
+              <span class="index-row-num">#${padIndex(idx + 1)}</span>
+            `;
+            frag.appendChild(btn);
+          }
+
+          els.indexList.innerHTML = "";
+          els.indexList.appendChild(frag);
+        }
+
+        function goToPosition(newPos, direction = 0) {
+          if (newPos < 0 || newPos >= state.filteredIndices.length) return;
+          state.currentPos = newPos;
+          renderCurrentEntry(direction);
+        }
+
+        function openDrawer() {
+          state.isDrawerOpen = true;
+          els.indexPanel.classList.add("is-open");
+          els.indexBackdrop.classList.add("is-open");
+          els.indexBackdrop.setAttribute("aria-hidden", "false");
+          els.openIndexBtn.setAttribute("aria-expanded", "true");
+          const active = els.indexList.querySelector(".index-row.is-active");
+          if (active) {
+            active.scrollIntoView({ block: "center" });
+          }
+        }
+
+        function closeDrawer() {
+          state.isDrawerOpen = false;
+          els.indexPanel.classList.remove("is-open");
+          els.indexBackdrop.classList.remove("is-open");
+          els.indexBackdrop.setAttribute("aria-hidden", "true");
+          els.openIndexBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function resetFilters() {
+          state.query = "";
+          state.episodeFilter = "all";
+          state.genderFilter = "all";
+          els.searchInput.value = "";
+          els.searchClearBtn.hidden = true;
+          els.episodeSelect.value = "all";
+          els.genderTabs.forEach((tab) => {
+            const active = tab.dataset.gender === "all";
+            tab.classList.toggle("is-active", active);
+            tab.setAttribute("aria-selected", String(active));
+          });
+          applyFilters();
+        }
+
+        function setupSwipeGestures() {
+          let startX = 0;
+          let startY = 0;
+          let deltaX = 0;
+          let isTracking = false;
+          let isHorizontal = null;
+
+          els.viewport.addEventListener("touchstart", (e) => {
+            if (e.touches.length !== 1 || state.filteredIndices.length <= 1) return;
+            const touch = e.touches[0];
+            startX = touch.clientX;
+            startY = touch.clientY;
+            deltaX = 0;
+            isTracking = true;
+            isHorizontal = null;
+          }, { passive: true });
+
+          els.viewport.addEventListener("touchmove", (e) => {
+            if (!isTracking || e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+
+            if (isHorizontal === null) {
+              if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                isHorizontal = Math.abs(dx) > Math.abs(dy) * 1.15;
+              }
+            }
+
+            if (!isHorizontal) return;
+            deltaX = dx;
+            const card = els.viewport.querySelector(".entry-card");
+            if (card) {
+              const damped = Math.max(-120, Math.min(120, dx * 0.55));
+              card.style.transition = "none";
+              card.style.transform = `translate3d(${damped}px, 0, 0)`;
+            }
+          }, { passive: true });
+
+          els.viewport.addEventListener("touchend", () => {
+            if (!isTracking) return;
+            isTracking = false;
+            const card = els.viewport.querySelector(".entry-card");
+
+            if (isHorizontal && Math.abs(deltaX) > 54) {
+              if (deltaX < 0 && state.currentPos < state.filteredIndices.length - 1) {
+                goToPosition(state.currentPos + 1, 1);
+                return;
+              }
+              if (deltaX > 0 && state.currentPos > 0) {
+                goToPosition(state.currentPos - 1, -1);
+                return;
+              }
+            }
+
+            if (card) {
+              card.style.transition = "transform 160ms cubic-bezier(0.16, 1, 0.3, 1)";
+              card.style.transform = "translate3d(0, 0, 0)";
+            }
+          }, { passive: true });
+        }
+
+        function bindEvents() {
+          els.prevBtn.addEventListener("click", () => goToPosition(state.currentPos - 1, -1));
+          els.nextBtn.addEventListener("click", () => goToPosition(state.currentPos + 1, 1));
+
+          els.progressJumpBtn.addEventListener("click", () => {
+            if (window.innerWidth < 900) {
+              openDrawer();
+            } else {
+              const active = els.indexList.querySelector(".index-row.is-active");
+              if (active) active.scrollIntoView({ block: "center", behavior: "smooth" });
+            }
+          });
+
+          els.randomBtn.addEventListener("click", () => {
+            const total = state.filteredIndices.length;
+            if (total <= 1) return;
+            let next = Math.floor(Math.random() * total);
+            if (next === state.currentPos) next = (next + 1) % total;
+            goToPosition(next, 1);
+          });
+
+          els.openIndexBtn.addEventListener("click", openDrawer);
+          els.closeIndexBtn.addEventListener("click", closeDrawer);
+          els.indexBackdrop.addEventListener("click", closeDrawer);
+
+          els.indexList.addEventListener("click", (e) => {
+            const row = e.target.closest(".index-row");
+            if (!row) return;
+            const pos = Number(row.dataset.pos);
+            goToPosition(pos, 0);
+            if (window.innerWidth < 900) {
+              closeDrawer();
+            }
+          });
+
+          let searchTimer = null;
+          els.searchInput.addEventListener("input", (e) => {
+            state.query = e.target.value;
+            els.searchClearBtn.hidden = state.query.length === 0;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => applyFilters(), 80);
+          });
+
+          els.searchClearBtn.addEventListener("click", () => {
+            state.query = "";
+            els.searchInput.value = "";
+            els.searchClearBtn.hidden = true;
+            els.searchInput.focus();
+            applyFilters();
+          });
+
+          els.episodeSelect.addEventListener("change", (e) => {
+            state.episodeFilter = e.target.value;
+            applyFilters();
+          });
+
+          els.genderTabs.forEach((tab) => {
+            tab.addEventListener("click", () => {
+              state.genderFilter = tab.dataset.gender;
+              els.genderTabs.forEach((t) => {
+                const active = t === tab;
+                t.classList.toggle("is-active", active);
+                t.setAttribute("aria-selected", String(active));
+              });
+              applyFilters();
+            });
+          });
+
+          document.addEventListener("keydown", (e) => {
+            const tag = document.activeElement && document.activeElement.tagName;
+            if (e.key === "Escape" && state.isDrawerOpen) {
+              closeDrawer();
+              return;
+            }
+            if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              goToPosition(state.currentPos - 1, -1);
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              goToPosition(state.currentPos + 1, 1);
+            } else if (e.key === "/") {
+              e.preventDefault();
+              if (window.innerWidth < 900) openDrawer();
+              els.searchInput.focus();
+            }
+          });
+
+          setupSwipeGestures();
+        }
+
+        async function loadData() {
+          try {
+            const res = await fetch("./hanshichi_encyclopedia.json");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!Array.isArray(data)) throw new Error("Invalid JSON structure");
+            state.allEntries = data;
+            applyFilters();
+          } catch (err) {
+            els.resultCount.textContent = "読込失敗";
+            els.viewport.innerHTML = `
+              <div class="state-view">
+                <p class="state-title">事典データを読み込めませんでした</p>
+                <p class="state-desc">JSONファイルの取得に失敗しました（${escapeHtml(err.message)}）。</p>
+                <button type="button" id="retry-btn" class="primary-btn">再読み込み</button>
+              </div>
+            `;
+            const retryBtn = document.getElementById("retry-btn");
+            if (retryBtn) retryBtn.addEventListener("click", loadData);
+          }
+        }
+
+        populateEpisodeOptions();
+        bindEvents();
+        loadData();
+      })();
+    </script>
+  </body>
+</html>
