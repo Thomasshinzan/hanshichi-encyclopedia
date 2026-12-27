@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>半七捕物帳 登場人物事典</title>
+    <title>半七捕物帳名鑑</title>
     <meta
       name="description"
-      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる人物事典ビューア。"
+      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる名鑑ビューア。"
     />
-    <meta property="og:title" content="半七捕物帳 登場人物事典" />
+    <meta property="og:title" content="半七捕物帳名鑑" />
     <meta
       property="og:description"
-      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる人物事典ビューア。"
+      content="岡本綺堂『半七捕物帳』全69話の登場人物（1,061項目）を、スマートフォンで1項目ずつ全画面閲覧できる名鑑ビューア。"
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -26,7 +26,7 @@
   <body>
     <div class="app-shell">
       <header class="top-bar">
-        <h1 class="brand-title">半七捕物帳 人物事典</h1>
+        <h1 class="brand-title">半七捕物帳名鑑</h1>
         <div class="top-actions">
           <button
             type="button"
@@ -63,7 +63,7 @@
       <main class="workspace">
         <!-- Mobile Slide-up Sheet / Desktop Left Index Sidebar -->
         <div id="index-backdrop" class="index-backdrop" aria-hidden="true"></div>
-        <aside id="index-panel" class="index-panel" aria-label="人物事典 索引">
+        <aside id="index-panel" class="index-panel" aria-label="名鑑 索引">
           <div class="sheet-handle-row">
             <div class="sheet-title-wrap">
               <h2 class="sheet-title">人物索引</h2>
@@ -135,6 +135,11 @@
             </div>
           </div>
 
+          <div id="candidate-bar" class="candidate-bar" hidden>
+            <span id="candidate-count"></span>
+            <button type="button" id="candidate-copy-btn" class="candidate-btn">候補一覧をコピー</button>
+            <button type="button" id="candidate-delete-btn" class="candidate-btn candidate-btn-danger">一括削除</button>
+          </div>
           <nav class="bottom-nav" aria-label="項目の前後移動">
             <button type="button" id="prev-btn" class="nav-step-btn nav-step-btn--prev" disabled>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -195,8 +200,23 @@
           query: "",
           episodeFilter: "all",
           genderFilter: "all",
-          isDrawerOpen: false
+          isDrawerOpen: false,
+          deleteCandidates: new Set(JSON.parse(localStorage.getItem("hanshichiDeleteCandidates") || "[]")),
+          deletedEntries: new Set(JSON.parse(localStorage.getItem("hanshichiDeletedEntries") || "[]"))
         };
+        function saveCandidateState() {
+          localStorage.setItem("hanshichiDeleteCandidates", JSON.stringify([...state.deleteCandidates]));
+          localStorage.setItem("hanshichiDeletedEntries", JSON.stringify([...state.deletedEntries]));
+        }
+        function entryKey(idx) { return idx + ":" + (state.allEntries[idx]?.["人物名"] || ""); }
+        function updateCandidateBar() {
+          const bar = document.getElementById("candidate-bar");
+          const n = state.deleteCandidates.size;
+          bar.hidden = n === 0;
+          document.getElementById("candidate-count").textContent = `削除候補 ${n}件`;
+          const delBtn = document.getElementById("candidate-delete-btn");
+          delBtn.textContent = "一括削除"; delBtn.dataset.armed = "";
+        }
 
         const els = {
           viewport: document.getElementById("entry-viewport"),
@@ -275,6 +295,7 @@
 
           for (let i = 0; i < state.allEntries.length; i++) {
             const item = state.allEntries[i];
+            if (state.deletedEntries.has(entryKey(i))) continue;
             if (!matchesEpisode(item, i, state.episodeFilter)) continue;
             if (!matchesGender(item, state.genderFilter)) continue;
             if (q) {
@@ -366,6 +387,9 @@
                 <p class="entry-description">${escapeHtml(item["かんたんな説明"])}</p>
               </section>
 
+              <button type="button" id="candidate-toggle-btn" class="candidate-toggle-btn${state.deleteCandidates.has(entryKey(entryIndex)) ? " is-candidate" : ""}">
+                ${state.deleteCandidates.has(entryKey(entryIndex)) ? "🗑 削除候補（タップで解除）" : "削除候補にする"}
+              </button>
               <div class="swipe-cue" aria-hidden="true">
                 <span>左右スワイプ・矢印キーで項目を切り替え</span>
                 <span>${state.currentPos + 1} / ${total}</span>
@@ -390,6 +414,13 @@
           }
 
           updateActiveIndexRow(entryIndex);
+          const toggleBtn = document.getElementById("candidate-toggle-btn");
+          if (toggleBtn) toggleBtn.addEventListener("click", () => {
+            const key = entryKey(entryIndex);
+            if (state.deleteCandidates.has(key)) state.deleteCandidates.delete(key);
+            else state.deleteCandidates.add(key);
+            saveCandidateState(); updateCandidateBar(); renderIndexList(); renderCurrentEntry(0);
+          });
         }
 
         function updateActiveIndexRow(activeEntryIdx) {
@@ -422,7 +453,7 @@
             const item = state.allEntries[idx];
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "index-row" + (idx === currentEntryIdx ? " is-active" : "");
+            btn.className = "index-row" + (idx === currentEntryIdx ? " is-active" : "") + (state.deleteCandidates.has(entryKey(idx)) ? " is-candidate" : "");
             btn.dataset.pos = String(i);
             btn.dataset.idx = String(idx);
             btn.setAttribute("role", "listitem");
@@ -432,7 +463,7 @@
                 <div class="index-row-name">${escapeHtml(item["人物名"])}</div>
                 <div class="index-row-sub">${escapeHtml(item["登場回"])} · ${escapeHtml(item["性別"])} · ${escapeHtml(item["年齢"])}</div>
               </div>
-              <span class="index-row-num">#${padIndex(idx + 1)}</span>
+              <span class="index-row-num">${state.deleteCandidates.has(entryKey(idx)) ? "🗑 " : ""}#${padIndex(idx + 1)}</span>
             `;
             frag.appendChild(btn);
           }
@@ -545,6 +576,19 @@
         }
 
         function bindEvents() {
+          document.getElementById("candidate-copy-btn").addEventListener("click", async () => {
+            const names = [...state.deleteCandidates].map((k) => k.split(":").slice(1).join(":"));
+            try { await navigator.clipboard.writeText(names.join("\n")); } catch (e) {}
+            document.getElementById("candidate-count").textContent = `削除候補 ${names.length}件（コピー済み）`;
+          });
+          document.getElementById("candidate-delete-btn").addEventListener("click", (e) => {
+            const btn = e.currentTarget;
+            if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = `${state.deleteCandidates.size}件を削除する？もう一度タップで確定`; return; }
+            for (const k of state.deleteCandidates) state.deletedEntries.add(k);
+            state.deleteCandidates.clear();
+            saveCandidateState(); updateCandidateBar(); applyFilters();
+          });
+          updateCandidateBar();
           els.prevBtn.addEventListener("click", () => goToPosition(state.currentPos - 1, -1));
           els.nextBtn.addEventListener("click", () => goToPosition(state.currentPos + 1, 1));
 

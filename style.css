@@ -784,3 +784,12 @@ button {
     animation-duration: 0.01ms !important;
   }
 }
+
+.candidate-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border-hairline);font-size:.85rem}
+.candidate-bar[hidden]{display:none}
+.candidate-btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border-hairline);background:transparent;cursor:pointer;font:inherit}
+.candidate-btn-danger{color:#b91c1c;border-color:#b91c1c;font-weight:700}
+.candidate-toggle-btn{display:block;margin:16px auto 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border-hairline);background:transparent;cursor:pointer;font:inherit}
+.candidate-toggle-btn.is-candidate{color:#b91c1c;border-color:#b91c1c;font-weight:700}
+.index-row.is-candidate{opacity:.55}
+.index-row.is-candidate .index-row-name{text-decoration:line-through}
